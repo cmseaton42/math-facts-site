@@ -53,7 +53,7 @@ beforeEach(() => {
     { id: "bo", name: "Bo", color: COLORS[1] },
   ];
   localStorage.setItem("fact-sprint:v1", JSON.stringify({ ...freshData(), players }));
-  window.scrollTo = () => {};
+  window.scrollTo = (() => Promise.resolve()) as unknown as typeof window.scrollTo;
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);

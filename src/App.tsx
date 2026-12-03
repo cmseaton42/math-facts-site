@@ -37,8 +37,13 @@ export function App() {
   const home = useCallback(() => setView({ v: "home" }), []);
   const player = (id: string) => data.players.find((p) => p.id === id);
 
-  useEffect(() => setMuted(data.muted), [data.muted]);
-  useEffect(() => window.scrollTo(0, 0), [view.v]);
+  useEffect(() => {
+    setMuted(data.muted);
+  }, [data.muted]);
+  // Braces matter: newer browsers return a promise from scrollTo, and React would call it as cleanup.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [view.v]);
 
   const startPlan = (plan: Plan) => setView({ v: "ready", plan });
 

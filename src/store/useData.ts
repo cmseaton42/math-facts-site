@@ -12,7 +12,9 @@ export interface Answer {
 
 export function useData() {
   const [data, setData] = useState<Data>(load);
-  useEffect(() => save(data), [data]);
+  useEffect(() => {
+    save(data);
+  }, [data]);
 
   const addPlayer = useCallback((name: string) => {
     const p: Player = { id: uid(), name, color: COLORS[0] };
