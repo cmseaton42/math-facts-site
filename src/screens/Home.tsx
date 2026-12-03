@@ -46,7 +46,9 @@ export function Home({ store, onStart, onBoard }: Props) {
   const names = valid.map((id) => players.find((p) => p.id === id)!.name);
   const go =
     mode === "solo"
-      ? `Let's go, ${names[0] ?? ""}`
+      ? names[0]
+        ? `Let's go, ${names[0]}`
+        : "Tap who's playing"
       : ready
         ? `Race: ${names.join(" vs ")}`
         : "Pick 2 racers";

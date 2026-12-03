@@ -102,6 +102,20 @@ it("starts with no players and lets you add one", async () => {
   root = createRoot(host);
   act(() => root.render(<App />));
   await click(button("Add a player"));
-  const input = $("#new-player") as HTMLInputElement;
-  expect(input).not.toBeNull();
+  for (const name of ["Cy", "Di"]) {
+    const input = $("#new-player") as HTMLInputElement;
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    act(() => {
+      setValue.call(input, name);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    act(() => input.form!.requestSubmit());
+  }
+  await click(button("Done"));
+  await click(host.querySelectorAll(".pcard")[0]);
+  await click(button("Let's go, Cy"));
+  expect(text()).toContain("Set up your round");
+  await click(button("Start"));
+  await playRound(3);
+  expect(JSON.parse(localStorage.getItem("fact-sprint:v1")!).rounds[0].score).toBe(3);
 });
