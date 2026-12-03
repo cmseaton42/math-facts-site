@@ -1,0 +1,99 @@
+/* Scoreboard yellow is the one bold accent; each player brings their own team color as --pc. */
+:root {
+  --bg: #eef3f8;
+  --paper: #ffffff;
+  --ink: #1b2440;
+  --muted: #5d6886;
+  --line: #d6deea;
+  --field: #f5f8fc;
+  --sun: #ffc531;
+  --sun-ink: #3a2a00;
+  --good: #22a35a;
+  --bad: #e0483e;
+  --pc: #ff7a3d;
+  --f-display: "Fredoka", "Nunito", system-ui, sans-serif;
+  --f-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-board: "Bungee", "Fredoka", system-ui, sans-serif;
+  --r: 18px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10152a;
+    --paper: #1a2140;
+    --ink: #eef2ff;
+    --muted: #a3acc8;
+    --line: #2c3660;
+    --field: #222b52;
+    --sun: #ffcf4d;
+    --sun-ink: #2b2000;
+    --good: #3cc477;
+    --bad: #ff6b61;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10152a;
+  --paper: #1a2140;
+  --ink: #eef2ff;
+  --muted: #a3acc8;
+  --line: #2c3660;
+  --field: #222b52;
+  --sun: #ffcf4d;
+  --sun-ink: #2b2000;
+  --good: #3cc477;
+  --bad: #ff6b61;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-tap-highlight-color: transparent;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--f-display);
+  margin: 0;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.soft {
+  background: color-mix(in srgb, var(--pc) 18%, var(--paper));
+}
+.tint {
+  color: var(--pc);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
