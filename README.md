@@ -14,8 +14,8 @@ race is fair.
 - **The race:** timer ring, score, streak, a bar chasing your record, and a big keypad (the
   keyboard works too). A wrong answer shows the right one for a moment, then moves on.
 - **Results:** new-record celebration, accuracy, speed per fact, top streak, and the facts to
-  review: every miss, plus right answers that took 3 seconds or more and well over the player's
-  usual pace.
+  review: every miss, plus right answers that took 5 seconds or more (or 3 seconds or more
+  when that is well behind the player's pace in the round).
 - **Review:** an untimed pass over those facts, shown the way they appeared. A wrong answer shows
   the right one and the card comes back at the end. After a race, each racer reviews from the race
   results, so nobody sees answers before their turn. "Challenge" hands the same facts to a rival.

@@ -19,8 +19,8 @@ describe("review", () => {
     expect(items[1]).toMatchObject({ missed: false, flip: true });
   });
 
-  it("only calls an answer slow when it is well behind the player's own pace", () => {
-    const slowKid = [4000, 4200, 4400, 4600, 6000].map((ms, i) => ({
+  it("calls 3 to 5 seconds slow only when well behind the player's own pace", () => {
+    const slowKid = [3600, 3800, 4000, 4200, 4900].map((ms, i) => ({
       fact: f(i + 1),
       ok: true,
       ms,
