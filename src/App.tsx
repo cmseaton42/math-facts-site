@@ -8,6 +8,7 @@ import {
   winnerOf,
   type Plan,
 } from "./game/plan";
+import { reviewPool } from "./game/review";
 import { setMuted } from "./game/sfx";
 import type { Outcome } from "./game/useRound";
 import { bestFor } from "./store/records";
@@ -140,7 +141,7 @@ export function App() {
           prevBest={view.prevBest}
           rivals={data.players.filter((x) => x.id !== p.id)}
           onAgain={() => startPlan(soloPlan(s, p.id))}
-          onPractice={() => startPlan(soloPlan(s, p.id, "practice", round.misses))}
+          onPractice={() => startPlan(soloPlan(s, p.id, "practice", reviewPool(round)))}
           onChallenge={(rid) => startPlan(racePlan(s, [rid], round))}
           onHome={home}
         />

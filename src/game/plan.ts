@@ -1,6 +1,7 @@
 import { allFacts, newSeed, type Fact } from "./facts";
 import type { Outcome, RoundOpts } from "./useRound";
 import { practiceWeight } from "../store/records";
+import { reviewOf } from "./review";
 import { uid } from "../store/storage";
 import type { Data, Race, Round, RoundKind, Settings } from "../store/types";
 
@@ -95,6 +96,7 @@ export function buildRound(p: Plan, o: Outcome): Round {
     topStreak: o.topStreak,
     avgMs: right.length ? Math.round(right.reduce((s, a) => s + a.ms, 0) / right.length) : 0,
     misses,
+    review: reviewOf(o.answers),
     shown: o.shown,
     raceId: p.race?.id,
   };

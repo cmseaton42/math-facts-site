@@ -1,6 +1,9 @@
-import { factText } from "../game/facts";
+import { useState } from "react";
+import { reviewFor } from "../game/review";
 import type { Player, Round } from "../store/types";
 import { Confetti } from "../components/Confetti";
+import { ReviewChips } from "../components/ReviewChips";
+import { Review } from "./Review";
 
 interface Props {
   round: Round;
@@ -14,6 +17,9 @@ interface Props {
 }
 
 export function Results({ round, player, prevBest, rivals, ...on }: Props) {
+  const [reviewing, setReviewing] = useState(false);
+  const [reviewed, setReviewed] = useState(false);
+  const items = reviewFor(round);
   const practice = round.kind === "practice";
   const isRecord = !practice && round.score > prevBest && round.score > 0;
   const acc = round.attempts ? Math.round((round.score / round.attempts) * 100) : 0;
@@ -26,6 +32,18 @@ export function Results({ round, player, prevBest, rivals, ...on }: Props) {
   else if (gap === 0) headline = "Tied your record";
   else if (gap <= 3) headline = `So close! ${gap} away from your ${prevBest}`;
   else headline = `Your record is ${prevBest}`;
+
+  if (reviewing)
+    return (
+      <Review
+        player={player}
+        items={items}
+        onDone={() => {
+          setReviewing(false);
+          setReviewed(true);
+        }}
+      />
+    );
 
   return (
     <div className="screen" style={{ "--pc": player.color } as React.CSSProperties}>
@@ -55,17 +73,10 @@ export function Results({ round, player, prevBest, rivals, ...on }: Props) {
           <span className="l">top streak</span>
         </div>
       </div>
-      {round.misses.length > 0 ? (
-        <>
-          <div className="lbl">Practice these next</div>
-          <div className="miss">
-            {round.misses.map((f) => (
-              <span key={factText(f)}>{factText(f)}</span>
-            ))}
-          </div>
-        </>
+      {items.length > 0 ? (
+        <ReviewChips items={items} />
       ) : (
-        round.attempts > 0 && <p className="note">No misses. Every answer was right!</p>
+        round.attempts > 0 && <p className="note">No misses and no slow ones. Great round!</p>
       )}
       <div className="grow" />
       <div className="row2">
@@ -76,15 +87,21 @@ export function Results({ round, player, prevBest, rivals, ...on }: Props) {
               </button>
             ))
           : null}
-        {round.misses.length > 0 && (
+        {items.length > 0 && reviewed && (
           <button className="btn ghost" onClick={on.onPractice}>
-            Practice misses
+            Practice these
           </button>
         )}
       </div>
-      <button className="btn" onClick={on.onAgain}>
-        Play again
-      </button>
+      {items.length > 0 && !reviewed ? (
+        <button className="btn" onClick={() => setReviewing(true)}>
+          Review {items.length} {items.length === 1 ? "fact" : "facts"}
+        </button>
+      ) : (
+        <button className="btn" onClick={on.onAgain}>
+          Play again
+        </button>
+      )}
     </div>
   );
 }

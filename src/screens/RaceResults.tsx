@@ -1,5 +1,8 @@
+import { useState } from "react";
+import { reviewFor } from "../game/review";
 import type { Player, Race, Round } from "../store/types";
 import { Confetti } from "../components/Confetti";
+import { Review } from "./Review";
 
 interface Props {
   race: Race;
@@ -18,6 +21,21 @@ export function RaceResults({ race, rounds, players, prevBest, ...on }: Props) {
     .filter((x): x is { r: Round; p: Player } => !!x.p)
     .sort((a, b) => b.r.score - a.r.score);
   const winner = players.find((p) => p.id === race.winnerId);
+  const [reviewing, setReviewing] = useState<{ r: Round; p: Player } | null>(null);
+  const [reviewed, setReviewed] = useState<string[]>([]);
+  const toReview = rows.filter(({ r }) => reviewFor(r).length > 0 && !reviewed.includes(r.id));
+
+  if (reviewing)
+    return (
+      <Review
+        player={reviewing.p}
+        items={reviewFor(reviewing.r)}
+        onDone={() => {
+          setReviewed((x) => [...x, reviewing.r.id]);
+          setReviewing(null);
+        }}
+      />
+    );
 
   return (
     <div
@@ -59,6 +77,15 @@ export function RaceResults({ race, rounds, players, prevBest, ...on }: Props) {
         })}
       </div>
       <div className="grow" />
+      {toReview.length > 0 && (
+        <div className="row2">
+          {toReview.map((x) => (
+            <button key={x.r.id} className="btn ghost" onClick={() => setReviewing(x)}>
+              Review {x.p.name}'s {reviewFor(x.r).length}
+            </button>
+          ))}
+        </div>
+      )}
       <button className="btn ghost" onClick={on.onBoard}>
         See the scoreboard
       </button>

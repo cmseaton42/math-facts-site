@@ -2,14 +2,15 @@ import { useState } from "react";
 import { OPS, signOf, type Op } from "../game/facts";
 import type { Store } from "../store/useData";
 import { bestFor, monthWins, recentSettings } from "../store/records";
-import type { Settings } from "../store/types";
+import { groupOf, type Settings } from "../store/types";
 import { Heatmap } from "../components/Heatmap";
 import { Sparkline } from "../components/Sparkline";
 
 const fmt = (s: Settings) => {
   const t = [...s.tables].sort((a, b) => a - b);
-  const tables =
-    t.length === 12
+  const tables = groupOf(t)
+    ? groupOf(t)!.label
+    : t.length === 12
       ? "all"
       : t.length > 4
         ? `${t[0]}–${t[t.length - 1]} (${t.length})`

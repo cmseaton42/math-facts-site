@@ -12,6 +12,13 @@ export interface Settings {
   seconds: number;
 }
 
+export interface ReviewItem {
+  fact: Fact;
+  flip: boolean;
+  missed: boolean;
+  ms: number;
+}
+
 export type RoundKind = "solo" | "race" | "practice";
 
 export interface Round {
@@ -25,6 +32,8 @@ export interface Round {
   topStreak: number;
   avgMs: number;
   misses: Fact[];
+  /** Missed and slow facts, as shown, for the review after the round. Older rounds lack it. */
+  review?: ReviewItem[];
   shown: Fact[];
   raceId?: string;
 }
@@ -60,7 +69,26 @@ export interface Data {
 
 export const COLORS = ["#ff7a3d", "#19a89b", "#7a5cff", "#e8447a", "#2f8bff", "#5aa832"];
 
-export const DEFAULT_SETTINGS: Settings = { op: "mul", tables: [2, 3, 4, 5], seconds: 60 };
+/** Fixed number groups, so every best score is for the same set of facts. */
+export const GROUPS = [
+  { id: "1-4", label: "1–4", tables: [1, 2, 3, 4] },
+  { id: "5-8", label: "5–8", tables: [5, 6, 7, 8] },
+  { id: "9-12", label: "9–12", tables: [9, 10, 11, 12] },
+  { id: "1-12", label: "1–12", tables: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
+];
+
+export const groupOf = (tables: number[]) => {
+  const k = [...tables].sort((a, b) => a - b).join();
+  return GROUPS.find((g) => g.tables.join() === k);
+};
+
+export const DEFAULT_SETTINGS: Settings = { op: "mul", tables: GROUPS[0].tables, seconds: 60 };
+
+/** Last-used settings, moved onto a fixed group if they were picked number by number. */
+export function asGroupSettings(s?: Settings): Settings {
+  if (!s) return DEFAULT_SETTINGS;
+  return groupOf(s.tables) ? s : { ...s, tables: DEFAULT_SETTINGS.tables };
+}
 
 export function freshData(): Data {
   return {

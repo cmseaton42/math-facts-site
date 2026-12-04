@@ -34,6 +34,44 @@
   color: var(--bad);
   font-weight: 800;
   font-size: 15px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.miss span.slow {
+  background: color-mix(in srgb, var(--sun) 30%, var(--paper));
+  color: var(--ink);
+}
+.miss small {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.review-tag {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.review-tag span:first-child {
+  padding: 6px 12px;
+  border-radius: 99px;
+  font-weight: 800;
+  font-size: 14px;
+}
+.review-tag .missed {
+  background: color-mix(in srgb, var(--bad) 14%, var(--paper));
+  color: var(--bad);
+}
+.review-tag .slow {
+  background: color-mix(in srgb, var(--sun) 30%, var(--paper));
+  color: var(--ink);
+}
+.review-tag .note {
+  text-align: right;
 }
 .podium {
   display: grid;

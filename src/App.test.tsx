@@ -74,7 +74,18 @@ it("plays a solo round, saves the record and shows the scoreboard", async () => 
   await click(button("Start"));
   await playRound(5);
   expect(text()).toContain("5");
-  expect($(".miss")).not.toBeNull();
+  expect($(".miss")?.textContent).toContain("missed");
+  expect(button("Play again")).toBeUndefined();
+  await click(button("Review 1 fact"));
+  expect(text()).toContain("No timer");
+  answer(false); // a wrong try shows the answer and sends the card to the back
+  await wait(2000);
+  expect(text()).toContain("1 left");
+  answer(true);
+  await wait(800);
+  expect(text()).toContain("All 1 reviewed");
+  await click(button("Done"));
+  expect(button("Play again")).toBeDefined();
   const saved = JSON.parse(localStorage.getItem("fact-sprint:v1")!);
   expect(saved.rounds).toHaveLength(1);
   expect(saved.rounds[0].score).toBe(5);
@@ -94,6 +105,12 @@ it("runs a race with a handoff and names the winner", async () => {
   await playRound(2);
   expect($(".podium")).not.toBeNull();
   expect(text()).toContain("Ada");
+  await click(button("Review Ada's"));
+  answer(true);
+  await wait(800);
+  await click(button("Done"));
+  expect(button("Review Ada's")).toBeUndefined();
+  expect(button("Review Bo's")).toBeDefined();
 });
 
 it("starts with no players and lets you add one", async () => {
@@ -115,7 +132,10 @@ it("starts with no players and lets you add one", async () => {
   await click(host.querySelectorAll(".pcard")[0]);
   await click(button("Let's go, Cy"));
   expect(text()).toContain("Set up your round");
+  await click(button("5–8"));
   await click(button("Start"));
   await playRound(3);
-  expect(JSON.parse(localStorage.getItem("fact-sprint:v1")!).rounds[0].score).toBe(3);
+  const saved = JSON.parse(localStorage.getItem("fact-sprint:v1")!);
+  expect(saved.rounds[0].score).toBe(3);
+  expect(saved.rounds[0].settings.tables).toEqual([5, 6, 7, 8]);
 });

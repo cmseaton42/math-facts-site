@@ -83,7 +83,7 @@ export function useRound(opts: RoundOpts, onEnd: (o: Outcome) => void) {
       const want = String(answer);
       const ms = Date.now() - factStart.current;
       if (value === want) {
-        log.current.answers.push({ fact: cur.fact, ok: true, ms });
+        log.current.answers.push({ fact: cur.fact, flip: cur.flip, ok: true, ms });
         const s = streak + 1;
         log.current.topStreak = Math.max(log.current.topStreak, s);
         setStreak(s);
@@ -93,7 +93,7 @@ export function useRound(opts: RoundOpts, onEnd: (o: Outcome) => void) {
         setTimeout(() => setFeedback((f) => (f?.ok ? null : f)), 280);
         next();
       } else if (force || value.length >= want.length) {
-        log.current.answers.push({ fact: cur.fact, ok: false, ms });
+        log.current.answers.push({ fact: cur.fact, flip: cur.flip, ok: false, ms });
         locked.current = true;
         setStreak(0);
         sfx.wrong();
@@ -104,7 +104,7 @@ export function useRound(opts: RoundOpts, onEnd: (o: Outcome) => void) {
         }, WRONG_PAUSE);
       }
     },
-    [answer, cur.fact, next, streak],
+    [answer, cur, next, streak],
   );
 
   const press = useCallback(

@@ -6,6 +6,8 @@ import { COLORS, type Data, type Player, type Race, type Round, type Settings } 
 
 export interface Answer {
   fact: Fact;
+  /** True when the fact was shown turned around (8 × 3 for 3 × 8). */
+  flip?: boolean;
   ok: boolean;
   ms: number;
 }
