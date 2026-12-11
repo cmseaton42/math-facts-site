@@ -1,13 +1,5 @@
-import {
-  GROUND,
-  SHIP,
-  addRock,
-  levelOf,
-  spawnGap,
-  type BlastEvent,
-  type BlastState,
-  type Rock,
-} from "./blast";
+import { GROUND, SHIP, addRock, type BlastEvent, type BlastState, type Rock } from "./blast";
+import { buildQueue, LEVEL_PAUSE, nextGap, waveOf } from "./waves";
 
 const SHOT_TIME = 0.2;
 const BOOM_TIME = 0.45;
@@ -50,9 +42,9 @@ export function step(s: BlastState, dt: number): BlastEvent[] {
   s.banner = Math.max(0, s.banner - dt);
   s.empty = Math.max(0, s.empty - dt);
   s.untilSpawn -= dt;
-  if (s.untilSpawn <= 0) {
-    addRock(s);
-    s.untilSpawn = spawnGap(s.level);
+  if (s.untilSpawn <= 0 && s.queue.length) {
+    addRock(s, false, s.queue.shift());
+    s.untilSpawn = nextGap(waveOf(s.level), s.rand);
   }
   const boom = (x: number, y: number, r: number, bad: boolean) =>
     s.booms.push({ id: s.nextId++, x, y, r, t: 0, bad });
@@ -89,17 +81,19 @@ export function step(s: BlastState, dt: number): BlastEvent[] {
     s.destroyed++;
     boom(rock.x, rock.y, rock.r, false);
     ev.push("boom");
-    if (levelOf(s.destroyed) > s.level) {
-      s.level = levelOf(s.destroyed);
-      s.banner = 1.4;
-      ev.push("level");
-    }
   }
   s.shots = s.shots.filter((sh) => sh.t < 1);
 
   if (s.shields === 0) {
     s.over = true;
     ev.push("over");
+  } else if (!s.queue.length && !s.rocks.length) {
+    // Every rock of the level is gone: the next level starts after a short breather.
+    s.level++;
+    s.queue = buildQueue(waveOf(s.level), s.rand);
+    s.untilSpawn = LEVEL_PAUSE;
+    s.banner = 1.4;
+    ev.push("level");
   }
   return ev;
 }

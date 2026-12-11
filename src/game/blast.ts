@@ -1,4 +1,5 @@
 import { rng } from "./facts";
+import { buildQueue, fallSecs, waveOf } from "./waves";
 
 /** Play field in viewBox units. Rocks fall from the top toward the ground line. */
 export const W = 100;
@@ -6,8 +7,6 @@ export const H = 70;
 export const GROUND = H - 7;
 export const SHIP = { x: W / 2, y: GROUND - 0.5 };
 export const SHIELDS = 3;
-/** Rocks blasted per level. */
-export const PER_LEVEL = 5;
 export const OVER_PAUSE = 1.6;
 
 export interface Rock {
@@ -55,6 +54,8 @@ export interface BlastState {
   destroyed: number;
   level: number;
   untilSpawn: number;
+  /** Rocks still to come this level, as shots needed. */
+  queue: number[];
   nextId: number;
   rand: () => number;
   /** Seconds left on the red ground flash, the level banner and the "no shots" hint. */
@@ -69,16 +70,10 @@ export interface BlastState {
 
 export type BlastEvent = "hit" | "boom" | "crash" | "level" | "over";
 
-export const levelOf = (destroyed: number) => 1 + Math.floor(destroyed / PER_LEVEL);
-/** Seconds for a rock to fall the whole field, and the gap between new rocks (12s and 3s at level 1). */
-export const fallSecs = (level: number) => Math.max(4, 12 * 0.88 ** (level - 1));
-export const spawnGap = (level: number) => Math.max(0.9, 3 * 0.87 ** (level - 1));
-/** Tough rocks: two-shot ones from level 3, three-shot ones from level 5. */
-export const bigChance = (level: number) => (level < 3 ? 0 : Math.min(0.35, 0.1 * (level - 2)));
-export const hugeChance = (level: number) => (level < 5 ? 0 : Math.min(0.25, 0.08 * (level - 4)));
 const RADIUS = [0, 5.5, 8, 10];
 
 export function newBlast(seed: number): BlastState {
+  const rand = rng(seed ^ 0x5eed);
   return {
     time: 0,
     rocks: [],
@@ -89,8 +84,9 @@ export function newBlast(seed: number): BlastState {
     destroyed: 0,
     level: 1,
     untilSpawn: 0.5,
+    queue: buildQueue(waveOf(1), rand),
     nextId: 1,
-    rand: rng(seed ^ 0x5eed),
+    rand,
     flash: 0,
     banner: 0,
     empty: 0,
@@ -101,10 +97,8 @@ export function newBlast(seed: number): BlastState {
   };
 }
 
-export function addRock(s: BlastState, angry = false): Rock {
-  const roll = s.rand();
-  const huge = hugeChance(s.level);
-  const hp = angry ? 1 : roll < huge ? 3 : roll < huge + bigChance(s.level) ? 2 : 1;
+/** Drops a rock needing `hp` shots. Wrong answers add red one-shot rocks that fall a bit faster. */
+export function addRock(s: BlastState, angry = false, hp = 1): Rock {
   const r = RADIUS[hp];
   const pts = Array.from({ length: 9 }, (_, i) => {
     const a = (i / 9) * Math.PI * 2;
@@ -118,7 +112,7 @@ export function addRock(s: BlastState, angry = false): Rock {
     r,
     hp,
     max: hp,
-    vy: ((GROUND + r) / fallSecs(s.level)) * (angry ? 1.1 : 1),
+    vy: ((GROUND + r) / fallSecs(hp, s.level)) * (angry ? 1.1 : 1),
     rot: s.rand() * 360,
     spin: (s.rand() - 0.5) * 90,
     pts,

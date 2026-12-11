@@ -79,8 +79,8 @@ export function Setup({ store, playerIds, onBack, onStart }: Props) {
 
       {blast ? (
         <p className="note">
-          Every right answer gives you a shot. Wrong answers add a rock. Rocks get faster as you go,
-          and three crashes end the game.
+          Every right answer gives you a shot. Wrong answers add a rock. Each level brings more and
+          tougher rocks, and three crashes end the game.
         </p>
       ) : (
         <>

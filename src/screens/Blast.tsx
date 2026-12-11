@@ -17,7 +17,7 @@ interface Props {
 
 /**
  * Asteroid game: every right answer is one shot, every wrong answer drops in another rock.
- * Rocks fall faster and come more often each level; three crashes and the game is over.
+ * Each level drops a set number of rocks, more and tougher as you go; three crashes end it.
  */
 export function Blast({ player, opts, record, onEnd, onQuit }: Props) {
   const result = useRef<Outcome | null>(null);
