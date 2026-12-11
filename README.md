@@ -14,7 +14,7 @@ race is fair.
 - **Asteroids:** pick "Asteroids" as the game on the setup screen. Every right answer is one
   shot; tap a rock (or press Fire, Space or F) to blast it. Every wrong answer drops in an extra
   red rock. Rocks fall faster and come more often each level (5 blasted per level), big two-shot
-  rocks show up from level 6, and three crashes end the game. The score is rocks blasted, with
+  rocks show up from level 5, and three crashes end the game. The score is rocks blasted, with
   its own record per operation and group; the review afterward works like a timed round's.
 - **The race:** timer ring, score, streak, a bar chasing your record, and a big keypad (the
   keyboard works too). A wrong answer shows the right one for a moment, then moves on.
