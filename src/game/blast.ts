@@ -70,11 +70,11 @@ export interface BlastState {
 export type BlastEvent = "hit" | "boom" | "crash" | "level" | "over";
 
 export const levelOf = (destroyed: number) => 1 + Math.floor(destroyed / PER_LEVEL);
-/** Seconds for a rock to fall the whole field, and the gap between new rocks. */
-export const fallSecs = (level: number) => Math.max(4, 11 * 0.88 ** (level - 1));
-export const spawnGap = (level: number) => Math.max(0.9, 2.75 * 0.87 ** (level - 1));
-/** Big rocks take two shots; they start showing up at level 2. */
-export const bigChance = (level: number) => (level < 2 ? 0 : Math.min(0.4, 0.1 * (level - 1)));
+/** Seconds for a rock to fall the whole field, and the gap between new rocks (11s and 2.75s at level 3). */
+export const fallSecs = (level: number) => Math.max(4, 11 * 0.88 ** (level - 3));
+export const spawnGap = (level: number) => Math.max(0.9, 2.75 * 0.87 ** (level - 3));
+/** Big rocks take two shots; they start showing up at level 4. */
+export const bigChance = (level: number) => (level < 4 ? 0 : Math.min(0.4, 0.1 * (level - 3)));
 
 export function newBlast(seed: number): BlastState {
   return {
