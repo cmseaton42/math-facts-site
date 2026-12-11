@@ -43,6 +43,20 @@ export const sfx = {
   tick: () => tone(880, 0, 0.06, "sine", 0.1),
   go: () => tone(1175, 0, 0.25, "triangle"),
   done: () => [523, 659, 784].forEach((f, i) => tone(f, i * 0.1, 0.18, "triangle")),
+  zap: () => {
+    tone(1400, 0, 0.07, "sawtooth", 0.04);
+    tone(760, 0.03, 0.09, "sawtooth", 0.04);
+  },
+  boom: () => {
+    tone(150, 0, 0.22, "square", 0.08);
+    tone(90, 0.04, 0.3, "triangle", 0.14);
+  },
+  crash: () => {
+    tone(120, 0, 0.35, "sawtooth", 0.1);
+    tone(70, 0.12, 0.45, "square", 0.08);
+  },
+  level: () => [784, 988, 1175].forEach((f, i) => tone(f, i * 0.08, 0.14, "triangle")),
+  empty: () => tone(220, 0, 0.08, "square", 0.05),
   record: () =>
     [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.2, "triangle", 0.2)),
 };

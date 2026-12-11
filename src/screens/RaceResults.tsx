@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { reviewFor } from "../game/review";
+import { rightOf } from "../store/records";
 import type { Player, Race, Round } from "../store/types";
 import { Confetti } from "../components/Confetti";
 import { Review } from "./Review";
@@ -59,7 +60,7 @@ export function RaceResults({ race, rounds, players, prevBest, ...on }: Props) {
       <div className="podium">
         {rows.map(({ r, p }, i) => {
           const rec = r.score > (prevBest[p.id] ?? 0) && r.score > 0;
-          const acc = r.attempts ? Math.round((r.score / r.attempts) * 100) : 0;
+          const acc = r.attempts ? Math.round((rightOf(r) / r.attempts) * 100) : 0;
           return (
             <div key={r.id} className="pod soft" style={{ "--pc": p.color } as React.CSSProperties}>
               <span className="place">{i + 1}</span>

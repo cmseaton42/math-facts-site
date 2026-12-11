@@ -1,11 +1,14 @@
 import { factKey, type Fact } from "../game/facts";
-import type { Data, FactStat, Round, Settings } from "./types";
+import { isBlast, type Data, type FactStat, type Round, type Settings } from "./types";
 
 /** Records are kept per operation, set of tables and round length. */
 export const settingsKey = (s: Settings) =>
   `${s.op}|${[...s.tables].sort((a, b) => a - b).join(",")}|${s.seconds}`;
 
 const counts = (r: Round) => r.kind !== "practice";
+
+/** Right answers in a round (older rounds only kept the score, which was the same thing). */
+export const rightOf = (r: Round) => r.right ?? r.score;
 
 export function bestFor(data: Data, playerId: string, s: Settings, exceptId?: string): number {
   const key = settingsKey(s);
@@ -17,9 +20,11 @@ export function bestFor(data: Data, playerId: string, s: Settings, exceptId?: st
   return best;
 }
 
+/** Best timed score; asteroid scores count rocks, so they stay out of it. */
 export function overallBest(data: Data, playerId: string): number {
   return data.rounds.reduce(
-    (m, r) => (r.playerId === playerId && counts(r) ? Math.max(m, r.score) : m),
+    (m, r) =>
+      r.playerId === playerId && counts(r) && !isBlast(r.settings) ? Math.max(m, r.score) : m,
     0,
   );
 }

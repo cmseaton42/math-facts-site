@@ -1,0 +1,126 @@
+import { rng } from "./facts";
+
+/** Play field in viewBox units. Rocks fall from the top toward the ground line. */
+export const W = 100;
+export const H = 70;
+export const GROUND = H - 7;
+export const SHIP = { x: W / 2, y: GROUND - 0.5 };
+export const SHIELDS = 3;
+/** Rocks blasted per level. */
+export const PER_LEVEL = 5;
+export const OVER_PAUSE = 1.6;
+
+export interface Rock {
+  id: number;
+  x: number;
+  y: number;
+  r: number;
+  hp: number;
+  max: number;
+  vy: number;
+  rot: number;
+  spin: number;
+  /** Outline as an SVG points string around 0,0. */
+  pts: string;
+  /** Added by a wrong answer. */
+  angry: boolean;
+  /** Shots already flying at this rock. */
+  pending: number;
+}
+
+export interface Shot {
+  id: number;
+  rock: number;
+  x: number;
+  y: number;
+  t: number;
+}
+
+export interface Boom {
+  id: number;
+  x: number;
+  y: number;
+  r: number;
+  t: number;
+  bad: boolean;
+}
+
+export interface BlastState {
+  time: number;
+  rocks: Rock[];
+  shots: Shot[];
+  booms: Boom[];
+  ammo: number;
+  shields: number;
+  destroyed: number;
+  level: number;
+  untilSpawn: number;
+  nextId: number;
+  rand: () => number;
+  /** Seconds left on the red ground flash, the level banner and the "no shots" hint. */
+  flash: number;
+  banner: number;
+  empty: number;
+  aim: number;
+  paused: boolean;
+  over: boolean;
+  overFor: number;
+}
+
+export type BlastEvent = "hit" | "boom" | "crash" | "level" | "over";
+
+export const levelOf = (destroyed: number) => 1 + Math.floor(destroyed / PER_LEVEL);
+/** Seconds for a rock to fall the whole field, and the gap between new rocks. */
+export const fallSecs = (level: number) => Math.max(4.5, 15 * 0.87 ** (level - 1));
+export const spawnGap = (level: number) => Math.max(1.4, 5 * 0.86 ** (level - 1));
+/** Big rocks take two shots; they start showing up at level 3. */
+export const bigChance = (level: number) => (level < 3 ? 0 : Math.min(0.4, 0.1 * (level - 2)));
+
+export function newBlast(seed: number): BlastState {
+  return {
+    time: 0,
+    rocks: [],
+    shots: [],
+    booms: [],
+    ammo: 0,
+    shields: SHIELDS,
+    destroyed: 0,
+    level: 1,
+    untilSpawn: 1,
+    nextId: 1,
+    rand: rng(seed ^ 0x5eed),
+    flash: 0,
+    banner: 0,
+    empty: 0,
+    aim: -90,
+    paused: false,
+    over: false,
+    overFor: 0,
+  };
+}
+
+export function addRock(s: BlastState, angry = false): Rock {
+  const big = !angry && s.rand() < bigChance(s.level);
+  const r = big ? 8 : 5.5;
+  const pts = Array.from({ length: 9 }, (_, i) => {
+    const a = (i / 9) * Math.PI * 2;
+    const k = r * (0.78 + s.rand() * 0.24);
+    return `${(Math.cos(a) * k).toFixed(2)},${(Math.sin(a) * k).toFixed(2)}`;
+  }).join(" ");
+  const rock: Rock = {
+    id: s.nextId++,
+    x: r + 2 + s.rand() * (W - 2 * r - 4),
+    y: -r,
+    r,
+    hp: big ? 2 : 1,
+    max: big ? 2 : 1,
+    vy: ((GROUND + r) / fallSecs(s.level)) * (angry ? 1.1 : 1),
+    rot: s.rand() * 360,
+    spin: (s.rand() - 0.5) * 90,
+    pts,
+    angry,
+    pending: 0,
+  };
+  s.rocks.push(rock);
+  return rock;
+}

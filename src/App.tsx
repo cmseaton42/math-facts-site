@@ -2,18 +2,19 @@ import { useCallback, useEffect, useState } from "react";
 import {
   buildRound,
   currentPlayerId,
+  practicePlan,
   racePlan,
   roundOpts,
   soloPlan,
   winnerOf,
   type Plan,
 } from "./game/plan";
-import { reviewPool } from "./game/review";
 import { setMuted } from "./game/sfx";
 import type { Outcome } from "./game/useRound";
 import { bestFor } from "./store/records";
 import { useData } from "./store/useData";
-import type { Settings } from "./store/types";
+import { isBlast, type Settings } from "./store/types";
+import { Blast } from "./screens/Blast";
 import { Board } from "./screens/Board";
 import { Home, type Mode } from "./screens/Home";
 import { RaceResults } from "./screens/RaceResults";
@@ -103,6 +104,7 @@ export function App() {
           player={player(pid)!}
           record={bestFor(data, pid, plan.settings)}
           practice={plan.kind === "practice"}
+          blast={isBlast(plan.settings)}
           handoff={
             prevName
               ? { from: prevName, turn: plan.turn + 1, of: plan.playerIds.length }
@@ -117,8 +119,9 @@ export function App() {
     case "round": {
       const { plan } = view;
       const pid = currentPlayerId(plan);
+      const Play = isBlast(plan.settings) && plan.kind !== "practice" ? Blast : Round;
       screen = (
-        <Round
+        <Play
           key={`${plan.seed}-${plan.turn}`}
           player={player(pid)!}
           opts={roundOpts(plan, data)}
@@ -141,7 +144,7 @@ export function App() {
           prevBest={view.prevBest}
           rivals={data.players.filter((x) => x.id !== p.id)}
           onAgain={() => startPlan(soloPlan(s, p.id))}
-          onPractice={() => startPlan(soloPlan(s, p.id, "practice", reviewPool(round)))}
+          onPractice={() => startPlan(practicePlan(round))}
           onChallenge={(rid) => startPlan(racePlan(s, [rid], round))}
           onHome={home}
         />

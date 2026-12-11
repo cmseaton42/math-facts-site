@@ -9,8 +9,11 @@ export interface Player {
 export interface Settings {
   op: Op;
   tables: number[];
+  /** Round length. 0 means the asteroid game, which runs until the shields are gone. */
   seconds: number;
 }
+
+export const isBlast = (s: Settings) => s.seconds === 0;
 
 export interface ReviewItem {
   fact: Fact;
@@ -27,7 +30,12 @@ export interface Round {
   at: number;
   kind: RoundKind;
   settings: Settings;
+  /** Right answers, or rocks blasted in the asteroid game. */
   score: number;
+  /** Right answers. Only set apart from score in the asteroid game. */
+  right?: number;
+  /** Asteroid game: the level reached. */
+  level?: number;
   attempts: number;
   topStreak: number;
   avgMs: number;

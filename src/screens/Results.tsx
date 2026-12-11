@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { reviewFor } from "../game/review";
-import type { Player, Round } from "../store/types";
+import { rightOf } from "../store/records";
+import { isBlast, type Player, type Round } from "../store/types";
 import { Confetti } from "../components/Confetti";
 import { ReviewChips } from "../components/ReviewChips";
 import { Review } from "./Review";
@@ -22,7 +23,8 @@ export function Results({ round, player, prevBest, rivals, ...on }: Props) {
   const items = reviewFor(round);
   const practice = round.kind === "practice";
   const isRecord = !practice && round.score > prevBest && round.score > 0;
-  const acc = round.attempts ? Math.round((round.score / round.attempts) * 100) : 0;
+  const acc = round.attempts ? Math.round((rightOf(round) / round.attempts) * 100) : 0;
+  const blast = isBlast(round.settings);
   const gap = prevBest - round.score;
 
   let headline = "Nice work";
@@ -57,6 +59,7 @@ export function Results({ round, player, prevBest, rivals, ...on }: Props) {
         {isRecord && <Confetti />}
         <span className="tag">{isRecord ? "NEW RECORD" : practice ? "PRACTICE" : "SCORE"}</span>
         <div className="big">{round.score}</div>
+        {blast && <div className="was">rocks blasted</div>}
         <div className="was">{headline}</div>
       </div>
       <div className="stats">
@@ -65,8 +68,12 @@ export function Results({ round, player, prevBest, rivals, ...on }: Props) {
           <span className="l">right</span>
         </div>
         <div>
-          <span className="v">{round.score ? (round.avgMs / 1000).toFixed(1) + "s" : "–"}</span>
-          <span className="l">per fact</span>
+          {blast ? (
+            <span className="v">{round.level ?? 1}</span>
+          ) : (
+            <span className="v">{round.score ? (round.avgMs / 1000).toFixed(1) + "s" : "–"}</span>
+          )}
+          <span className="l">{blast ? "level" : "per fact"}</span>
         </div>
         <div>
           <span className="v">{round.topStreak}</span>

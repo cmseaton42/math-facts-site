@@ -16,12 +16,19 @@ export interface Outcome {
   answers: Answer[];
   shown: Fact[];
   topStreak: number;
+  /** Asteroid games only: rocks blasted and the level reached. */
+  blast?: { destroyed: number; level: number };
 }
 
 type Feedback = { ok: boolean; answer: number } | null;
 const WRONG_PAUSE = 1100;
 
-export function useRound(opts: RoundOpts, onEnd: (o: Outcome) => void) {
+/** A round with `seconds: 0` has no timer and ends when the caller calls `finish`. */
+export function useRound(
+  opts: RoundOpts,
+  onEnd: (o: Outcome) => void,
+  onJudge?: (ok: boolean) => void,
+) {
   // One fresh stream per mount, so React's double-run in development can't skip facts.
   const [{ stream, first }] = useState(() => {
     const s = makeStream(opts.pool, opts.seed, opts.weight);
@@ -34,7 +41,7 @@ export function useRound(opts: RoundOpts, onEnd: (o: Outcome) => void) {
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
   const [feedback, setFeedback] = useState<Feedback>(null);
-  const [endsAt] = useState(() => Date.now() + opts.seconds * 1000);
+  const [endsAt] = useState(() => (opts.seconds ? Date.now() + opts.seconds * 1000 : 0));
   const [left, setLeft] = useState(opts.seconds * 1000);
 
   const log = useRef<Outcome>({ answers: [], shown: [cur.fact], topStreak: 0 });
@@ -44,6 +51,17 @@ export function useRound(opts: RoundOpts, onEnd: (o: Outcome) => void) {
   const lastTick = useRef(0);
   const onEndRef = useRef(onEnd);
   onEndRef.current = onEnd;
+  const onJudgeRef = useRef(onJudge);
+  onJudgeRef.current = onJudge;
+
+  const finish = useCallback((extra?: Partial<Outcome>) => {
+    if (ended.current) return;
+    ended.current = true;
+    // The fact on screen at the end was never answered, so it isn't a "shown" fact.
+    log.current.shown.pop();
+    sfx.done();
+    onEndRef.current({ ...log.current, ...extra });
+  }, []);
 
   const next = useCallback(() => {
     const n = stream();
@@ -55,6 +73,7 @@ export function useRound(opts: RoundOpts, onEnd: (o: Outcome) => void) {
   }, [stream]);
 
   useEffect(() => {
+    if (!endsAt) return;
     const id = setInterval(() => {
       const ms = Math.max(0, endsAt - Date.now());
       setLeft(ms);
@@ -63,17 +82,13 @@ export function useRound(opts: RoundOpts, onEnd: (o: Outcome) => void) {
         lastTick.current = sec;
         sfx.tick();
       }
-      if (ms === 0 && !ended.current) {
-        ended.current = true;
+      if (ms === 0) {
         clearInterval(id);
-        // The fact on screen at the bell was never answered, so it isn't a "shown" fact.
-        log.current.shown.pop();
-        sfx.done();
-        onEndRef.current(log.current);
+        finish();
       }
     }, 100);
     return () => clearInterval(id);
-  }, [endsAt]);
+  }, [endsAt, finish]);
 
   const answer = present(cur.fact, cur.flip).answer;
 
@@ -89,6 +104,7 @@ export function useRound(opts: RoundOpts, onEnd: (o: Outcome) => void) {
         setStreak(s);
         setScore((x) => x + 1);
         sfx.right(s);
+        onJudgeRef.current?.(true);
         setFeedback({ ok: true, answer });
         setTimeout(() => setFeedback((f) => (f?.ok ? null : f)), 280);
         next();
@@ -97,6 +113,7 @@ export function useRound(opts: RoundOpts, onEnd: (o: Outcome) => void) {
         locked.current = true;
         setStreak(0);
         sfx.wrong();
+        onJudgeRef.current?.(false);
         setFeedback({ ok: false, answer });
         setTimeout(() => {
           setFeedback(null);
@@ -132,5 +149,5 @@ export function useRound(opts: RoundOpts, onEnd: (o: Outcome) => void) {
     return () => window.removeEventListener("keydown", onKey);
   }, [press]);
 
-  return { cur, typed, score, streak, feedback, left, press };
+  return { cur, typed, score, streak, feedback, left, press, finish };
 }

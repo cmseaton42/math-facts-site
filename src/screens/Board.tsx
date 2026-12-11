@@ -2,7 +2,7 @@ import { useState } from "react";
 import { OPS, signOf, type Op } from "../game/facts";
 import type { Store } from "../store/useData";
 import { bestFor, monthWins, recentSettings } from "../store/records";
-import { groupOf, type Settings } from "../store/types";
+import { groupOf, isBlast, type Settings } from "../store/types";
 import { Heatmap } from "../components/Heatmap";
 import { Sparkline } from "../components/Sparkline";
 
@@ -15,7 +15,7 @@ const fmt = (s: Settings) => {
       : t.length > 4
         ? `${t[0]}–${t[t.length - 1]} (${t.length})`
         : t.join(", ");
-  const len = s.seconds >= 120 ? "2 min" : `${s.seconds}s`;
+  const len = isBlast(s) ? "Asteroids" : s.seconds >= 120 ? "2 min" : `${s.seconds}s`;
   return `${signOf(s.op)} ${tables} · ${len}`;
 };
 
@@ -30,7 +30,7 @@ export function Board({ store, onBack }: { store: Store; onBack: () => void }) {
   const me = players.find((p) => p.id === who) ?? players[0];
   const scores = me
     ? data.rounds
-        .filter((r) => r.playerId === me.id && r.kind !== "practice")
+        .filter((r) => r.playerId === me.id && r.kind !== "practice" && !isBlast(r.settings))
         .slice(-12)
         .map((r) => r.score)
     : [];

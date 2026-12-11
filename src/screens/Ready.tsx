@@ -8,11 +8,12 @@ interface Props {
   /** Shown in a race when the device is being handed over. */
   handoff?: { from: string; turn: number; of: number };
   practice?: boolean;
+  blast?: boolean;
   onGo: () => void;
   onQuit: () => void;
 }
 
-export function Ready({ player, record, handoff, practice, onGo, onQuit }: Props) {
+export function Ready({ player, record, handoff, practice, blast, onGo, onQuit }: Props) {
   const [count, setCount] = useState<number | null>(null);
 
   useEffect(() => {
@@ -61,6 +62,11 @@ export function Ready({ player, record, handoff, practice, onGo, onQuit }: Props
                   ? `Record to beat: ${record}`
                   : "First try at this round. Set a record!"}
             </p>
+            {blast && !practice && (
+              <p className="note">
+                Every right answer is a shot. Tap a rock to blast it. Wrong answers add a rock.
+              </p>
+            )}
           </>
         ) : (
           <div className="count" key={count} aria-live="assertive">

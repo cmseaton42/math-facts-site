@@ -1,9 +1,16 @@
 import { allFacts, newSeed, type Fact } from "./facts";
 import type { Outcome, RoundOpts } from "./useRound";
 import { practiceWeight } from "../store/records";
-import { reviewOf } from "./review";
+import { reviewOf, reviewPool } from "./review";
 import { uid } from "../store/storage";
-import type { Data, Race, Round, RoundKind, Settings } from "../store/types";
+import {
+  isBlast,
+  type Data,
+  type Race,
+  type Round,
+  type RoundKind,
+  type Settings,
+} from "../store/types";
 
 /** Everything needed to play one or more turns (a solo round, practice, or a race). */
 export interface Plan {
@@ -35,6 +42,12 @@ export function soloPlan(
     scores: {},
     prevBest: {},
   };
+}
+
+/** Practice of the facts to review. After an asteroid game it is a plain 60 second round. */
+export function practicePlan(r: Round): Plan {
+  const s = isBlast(r.settings) ? { ...r.settings, seconds: 60 } : r.settings;
+  return soloPlan(s, r.playerId, "practice", reviewPool(r));
 }
 
 export function racePlan(settings: Settings, playerIds: string[], from?: Round): Plan {
@@ -91,7 +104,9 @@ export function buildRound(p: Plan, o: Outcome): Round {
     at: Date.now(),
     kind: p.kind,
     settings: p.settings,
-    score: right.length,
+    score: o.blast ? o.blast.destroyed : right.length,
+    right: right.length,
+    level: o.blast?.level,
     attempts: o.answers.length,
     topStreak: o.topStreak,
     avgMs: right.length ? Math.round(right.reduce((s, a) => s + a.ms, 0) / right.length) : 0,
