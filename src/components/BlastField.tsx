@@ -54,13 +54,19 @@ export function BlastField({ s, seed, onTap }: Props) {
         <g
           key={r.id}
           transform={`translate(${r.x} ${r.y}) rotate(${r.rot})`}
-          className={`rock${r.angry ? " angry" : ""}${r.max > 1 ? " big" : ""}`}
+          className={`rock${r.angry ? " angry" : ""}${r.max > 1 ? " big" : ""}${r.max > 2 ? " huge" : ""}`}
         >
           <polygon points={r.pts} />
           <circle cx={r.r * 0.25} cy={-r.r * 0.2} r={r.r * 0.22} className="crater" />
           <circle cx={-r.r * 0.3} cy={r.r * 0.3} r={r.r * 0.14} className="crater" />
           {r.hp < r.max && (
             <path d={`M${-r.r * 0.5} ${-r.r * 0.4} l${r.r} ${r.r * 0.7}`} className="crack" />
+          )}
+          {r.hp < r.max - 1 && (
+            <path
+              d={`M${r.r * 0.45} ${-r.r * 0.5} l${-r.r * 0.8} ${r.r * 0.9}`}
+              className="crack"
+            />
           )}
         </g>
       ))}

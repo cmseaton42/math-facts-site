@@ -1,4 +1,13 @@
-import { addRock, fallSecs, newBlast, PER_LEVEL, SHIELDS, spawnGap } from "./blast";
+import {
+  addRock,
+  bigChance,
+  fallSecs,
+  hugeChance,
+  newBlast,
+  PER_LEVEL,
+  SHIELDS,
+  spawnGap,
+} from "./blast";
 import { aimAt, fire, step } from "./blastPlay";
 
 const run = (s: ReturnType<typeof newBlast>, secs: number) => {
@@ -80,4 +89,14 @@ it("gives the shot back if its rock lands first, and ends after three crashes", 
   expect(ev).toContain("over");
   expect(s.over).toBe(true);
   expect(fire(s)).toBe(false);
+});
+
+it("brings two-shot rocks from level 3 and three-shot rocks from level 5", () => {
+  const most = (level: number) => {
+    const s = newBlast(level);
+    s.level = level;
+    return Math.max(...Array.from({ length: 200 }, () => addRock(s).max));
+  };
+  expect([bigChance(2), hugeChance(4)]).toEqual([0, 0]);
+  expect([most(1), most(2), most(3), most(4), most(6)]).toEqual([1, 1, 2, 2, 3]);
 });

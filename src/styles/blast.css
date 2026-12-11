@@ -66,6 +66,11 @@
   fill: #7d7368;
   stroke: #463f38;
 }
+.rock.huge polygon {
+  fill: #5f574f;
+  stroke: #2f2924;
+  stroke-width: 1.1;
+}
 .rock.angry polygon {
   fill: #d0614f;
   stroke: #7a2418;
