@@ -31,6 +31,7 @@ export function Results({ round, player, prevBest, rivals, ...on }: Props) {
   if (practice) headline = "Practice done";
   else if (isRecord)
     headline = prevBest ? `Beat your ${prevBest} by ${round.score - prevBest}` : "First record set";
+  else if (round.score === 0) headline = "Nice try";
   else if (gap === 0) headline = "Tied your record";
   else if (gap <= 3) headline = `So close! ${gap} away from your ${prevBest}`;
   else headline = `Your record is ${prevBest}`;

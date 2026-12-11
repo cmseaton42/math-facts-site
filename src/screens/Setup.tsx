@@ -80,7 +80,7 @@ export function Setup({ store, playerIds, onBack, onStart }: Props) {
       {blast ? (
         <p className="note">
           Every right answer gives you a shot. Wrong answers add a rock. Rocks get faster as you go,
-          and three crashes ends the game.
+          and three crashes end the game.
         </p>
       ) : (
         <>
